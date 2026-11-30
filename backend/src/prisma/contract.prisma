@@ -1,0 +1,219 @@
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+namespace public {
+  model Users {
+    id                   Int                    @id(map: "users_pkey") @default(autoincrement())
+    username             String                 @unique(map: "users_username_key")
+    password             String
+    email                String                 @unique(map: "users_email_key")
+    role                 String                 @default("USER")
+    isActive             Boolean                @default(true) @map("is_active")
+    configurationBackups ConfigurationBackups[]
+    configurations       Configurations[]
+    deployments          Deployments[]
+    networks             Networks[]
+    sessions             Sessions[]
+
+    @@check(expression: sql`(role = ANY (ARRAY['ADMIN'::text, 'USER'::text]))`, map: "users_role_check")
+    @@map("users")
+  }
+
+  model Networks {
+    id             Int                    @id(map: "networks_pkey") @default(autoincrement())
+    name           String
+    description    String?
+    createdAt      DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt      DateTime(precision: 6) @default(now()) @map("updated_at")
+    userId         Int                    @map("user_id")
+    configurations Configurations[]
+    connections    Connections[]
+    devices        Devices[]
+    user           Users                  @relation(fields: [userId], references: [id], map: "networks_user_id_fkey", index: false)
+
+    @@map("networks")
+  }
+
+  model Configurations {
+    id                   Int                        @id(map: "configurations_pkey") @default(autoincrement())
+    networkId            Int                        @map("network_id")
+    createdBy            Int                        @map("created_by")
+    name                 String
+    configurationType    pg.enum(ConfigurationType) @map("configuration_type")
+    parameters           Json(storage: jsonb)
+    createdAt            DateTime(precision: 6)     @default(now()) @map("created_at")
+    updatedAt            DateTime(precision: 6)     @default(now()) @map("updated_at")
+    configurationTargets ConfigurationTargets[]
+    deployments          Deployments[]
+    users                Users                      @relation(fields: [createdBy], references: [id], map: "configurations_created_by_fkey", index: false)
+    network              Networks                   @relation(fields: [networkId], references: [id], map: "configurations_network_id_fkey", index: false)
+
+    @@check(expression: sql`(jsonb_typeof(parameters) = 'object'::text)`, map: "configurations_parameters_check")
+    @@map("configurations")
+  }
+
+  model Deployments {
+    id                    Int                       @id(map: "deployments_pkey") @default(autoincrement())
+    configurationId       Int                       @map("configuration_id")
+    requestedBy           Int                       @map("requested_by")
+    status                pg.enum(DeploymentStatus) @default("PENDING")
+    createdAt             DateTime(precision: 6)    @default(now()) @map("created_at")
+    startedAt             DateTime(precision: 6)?   @map("started_at")
+    finishedAt            DateTime(precision: 6)?   @map("finished_at")
+    configurationSnapshot Json(storage: jsonb)      @map("configuration_snapshot")
+    configurationBackups  ConfigurationBackups[]
+    deploymentResults     DeploymentResults[]
+    configuration         Configurations            @relation(fields: [configurationId], references: [id], map: "deployments_configuration_id_fkey", index: false)
+    users                 Users                     @relation(fields: [requestedBy], references: [id], map: "deployments_requested_by_fkey", index: false)
+
+    @@map("deployments")
+  }
+
+  model Devices {
+    id                     Int                                    @id(map: "devices_pkey") @default(autoincrement())
+    networkId              Int                                    @map("network_id")
+    hostname               String
+    ipAddress              Inet                                   @map("ip_address")
+    deviceType             String                                 @map("device_type")
+    status                 String(storage: varchar, length: 20)   @default("UNKNOWN")
+    platform               String(storage: varchar, length: 100)  @default("cisco.ios.ios")
+    sshPort                Int                                    @default(22) @map("ssh_port")
+    sshUsername            String(storage: varchar, length: 100)  @map("ssh_username")
+    credentialRef          String(storage: varchar, length: 255)? @map("credential_ref")
+    lastCheckedAt          DateTime(precision: 6)?                @map("last_checked_at")
+    createdAt              DateTime(precision: 6)                 @default(now()) @map("created_at")
+    updatedAt              DateTime(precision: 6)                 @default(now()) @map("updated_at")
+    deletedAt              DateTime(precision: 6)?                @map("deleted_at")
+    configurationBackups   ConfigurationBackups[]
+    configurationTargets   ConfigurationTargets[]
+    deploymentResults      DeploymentResults[]
+    connections            Connections[]                          @relation(name: "connections_source_device_id_fkey")
+    connectionsConnections Connections[]                          @relation(name: "connections_target_device_id_fkey")
+    network                Networks                               @relation(fields: [networkId], references: [id], map: "devices_network_id_fkey", index: "devices_network_id_hostname_key")
+
+    @@unique([networkId, hostname], map: "devices_network_id_hostname_key")
+    @@unique([networkId, ipAddress], map: "devices_network_id_ip_address_key")
+    @@check(expression: sql`((ssh_port >= 1) AND (ssh_port <= 65535))`, map: "devices_ssh_port_check")
+    @@map("devices")
+  }
+
+  model ConfigurationBackups {
+    id           Int                    @id(map: "configuration_backups_pkey") @default(autoincrement())
+    deviceId     Int                    @map("device_id")
+    deploymentId Int?                   @map("deployment_id")
+    createdBy    Int                    @map("created_by")
+    backupType   pg.enum(BackupType)    @map("backup_type")
+    content      String
+    createdAt    DateTime(precision: 6) @default(now()) @map("created_at")
+    users        Users                  @relation(fields: [createdBy], references: [id], map: "configuration_backups_created_by_fkey", index: false)
+    deployment   Deployments?           @relation(fields: [deploymentId], references: [id], map: "configuration_backups_deployment_id_fkey", index: false)
+    device       Devices                @relation(fields: [deviceId], references: [id], map: "configuration_backups_device_id_fkey", index: false)
+
+    @@check(expression: sql`(((backup_type = 'MANUAL'::backup_type) AND (deployment_id IS NULL)) OR ((backup_type = ANY (ARRAY['PRE_DEPLOYMENT'::backup_type, 'POST_DEPLOYMENT'::backup_type])) AND (deployment_id IS NOT NULL)))`, map: "configuration_backups_check")
+    @@map("configuration_backups")
+  }
+
+  model ConfigurationTargets {
+    id                 Int                       @id(map: "configuration_targets_pkey") @default(autoincrement())
+    configurationId    Int                       @map("configuration_id")
+    deviceId           Int                       @map("device_id")
+    parametersOverride Json(storage: jsonb)?     @map("parameters_override")
+    validationStatus   pg.enum(ValidationStatus) @default("NOT_VALIDATED") @map("validation_status")
+    validationErrors   Json(storage: jsonb)?     @map("validation_errors")
+    validatedAt        DateTime(precision: 6)?   @map("validated_at")
+    configuration      Configurations            @relation(fields: [configurationId], references: [id], map: "configuration_targets_configuration_id_fkey", index: "configuration_targets_configuration_id_device_id_key")
+    device             Devices                   @relation(fields: [deviceId], references: [id], map: "configuration_targets_device_id_fkey", index: false)
+
+    @@unique([configurationId, deviceId], map: "configuration_targets_configuration_id_device_id_key")
+    @@check(expression: sql`(jsonb_typeof(parameters_override) = 'object'::text)`, map: "configuration_targets_parameters_override_check")
+    @@map("configuration_targets")
+  }
+
+  model Connections {
+    id              Int      @id(map: "connections_pkey") @default(autoincrement())
+    networkId       Int      @map("network_id")
+    sourceDeviceId  Int      @map("source_device_id")
+    sourceInterface String   @map("source_interface")
+    targetDeviceId  Int      @map("target_device_id")
+    targetInterface String   @map("target_interface")
+    network         Networks @relation(fields: [networkId], references: [id], map: "connections_network_id_fkey", index: "connections_network_id_source_device_id_source_interface_ta_key")
+    sourceDevice    Devices  @relation(name: "connections_source_device_id_fkey", fields: [sourceDeviceId], references: [id], map: "connections_source_device_id_fkey", index: false)
+    targetDevice    Devices  @relation(name: "connections_target_device_id_fkey", fields: [targetDeviceId], references: [id], map: "connections_target_device_id_fkey", index: false)
+
+    @@unique([networkId, sourceDeviceId, sourceInterface, targetDeviceId, targetInterface], map: "connections_network_id_source_device_id_source_interface_ta_key")
+    @@check(expression: sql`(source_device_id <> target_device_id)`, map: "connections_check")
+    @@map("connections")
+  }
+
+  model DeploymentResults {
+    id                Int                             @id(map: "deployment_results_pkey") @default(autoincrement())
+    deploymentId      Int                             @map("deployment_id")
+    deviceId          Int                             @map("device_id")
+    deviceSnapshot    Json(storage: jsonb)            @map("device_snapshot")
+    appliedParameters Json(storage: jsonb)            @map("applied_parameters")
+    status            pg.enum(DeploymentResultStatus) @default("PENDING")
+    stdout            String?
+    stderr            String?
+    startedAt         DateTime(precision: 6)?         @map("started_at")
+    finishedAt        DateTime(precision: 6)?         @map("finished_at")
+    deployment        Deployments                     @relation(fields: [deploymentId], references: [id], map: "deployment_results_deployment_id_fkey", index: "deployment_results_deployment_id_device_id_key")
+    device            Devices                         @relation(fields: [deviceId], references: [id], map: "deployment_results_device_id_fkey", index: false)
+
+    @@unique([deploymentId, deviceId], map: "deployment_results_deployment_id_device_id_key")
+    @@map("deployment_results")
+  }
+
+  model Sessions {
+    id           Int                     @id(map: "sessions_pkey") @default(autoincrement())
+    userId       Int                     @map("user_id")
+    refreshToken String                  @unique(map: "sessions_refresh_token_key") @map("refresh_token")
+    expireAt     DateTime(precision: 6)  @map("expire_at")
+    createdAt    DateTime(precision: 6)  @default(now()) @map("created_at")
+    revokedAt    DateTime(precision: 6)? @map("revoked_at")
+    user         Users                   @relation(fields: [userId], references: [id], map: "sessions_user_id_fkey", index: false)
+
+    @@map("sessions")
+  }
+
+  native_enum BackupType {
+    MANUAL = "MANUAL"
+    PRE_DEPLOYMENT = "PRE_DEPLOYMENT"
+    POST_DEPLOYMENT = "POST_DEPLOYMENT"
+    @@map("backup_type")
+  }
+
+  native_enum ConfigurationType {
+    VLAN = "VLAN"
+    DHCP = "DHCP"
+    OSPF = "OSPF"
+    NTP = "NTP"
+    ACCESS_PORT = "ACCESS_PORT"
+    TRUNK_PORT = "TRUNK_PORT"
+    DEVICE_USER = "DEVICE_USER"
+    @@map("configuration_type")
+  }
+
+  native_enum DeploymentResultStatus {
+    PENDING = "PENDING"
+    RUNNING = "RUNNING"
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    @@map("deployment_result_status")
+  }
+
+  native_enum DeploymentStatus {
+    PENDING = "PENDING"
+    RUNNING = "RUNNING"
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    PARTIAL_SUCCESS = "PARTIAL_SUCCESS"
+    @@map("deployment_status")
+  }
+
+  native_enum ValidationStatus {
+    NOT_VALIDATED = "NOT_VALIDATED"
+    VALID = "VALID"
+    INVALID = "INVALID"
+    @@map("validation_status")
+  }
+}

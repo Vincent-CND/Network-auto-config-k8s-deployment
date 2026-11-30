@@ -1,61 +1,76 @@
-create table users(
-    id serial primary key,
-    username text not null unique,
-    password text not null unique,
-    email text not null unique,
-    role text not null,
-    is_active boolean not null  
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    role TEXT NOT NULL DEFAULT 'USER',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+
+    CHECK (role IN ('ADMIN', 'USER'))
 );
 
-create table sessions(
-    id serial primary key,
-    user_id int references users(id) not null,
-    refresh_token text unique not null,
+
+CREATE TABLE sessions (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id),
+    refresh_token TEXT UNIQUE NOT NULL,
     expire_at TIMESTAMPTZ NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-)
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    revoked_at TIMESTAMPTZ
+);
 
-create table networks(
-    id serial primary key,
-    name text not null,
-    description text,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
-)
 
-create table network_members(
-    user_id int primary key references users(id) not null,
-    network_id int primary key references networks(id) not null,
-    role varchar text not null,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,   
-)
+CREATE TABLE networks (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id),
+    name TEXT NOT NULL,
+    description TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
-create table devices(
-    id serial primary key,
-    network_id int not null references networks(id),
-    hostname text not null unique, 
-    ip_address inet not null unique,
-    device_type text not null,
-    status varchar(20) not null,
-    platform varchar(100) not null default 'cisco.ios.ios',
-    ssh_port int default 22 not null,
+
+CREATE TABLE devices (
+    id SERIAL PRIMARY KEY,
+    network_id INT NOT NULL REFERENCES networks(id),
+    hostname TEXT NOT NULL,
+    ip_address INET NOT NULL,
+    device_type TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'UNKNOWN',
+    platform VARCHAR(100) NOT NULL DEFAULT 'cisco.ios.ios',
+    ssh_port INT NOT NULL DEFAULT 22,
     ssh_username VARCHAR(100) NOT NULL,
     credential_ref VARCHAR(255),
-    status device_status NOT NULL DEFAULT 'UNKNOWN',
-    last_checked_at TIMESTAMP,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP,
-)
+    last_checked_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ,
 
-create table connections (
-    id serial primary key,
-    network_id int not null references networks(id),
-    source_device_id int not null references devices(id),
-    source_interface text not null,
-    target_device_id int not null references devices(id),
-    target_interface text not null
-)
+    UNIQUE (network_id, hostname),
+    UNIQUE (network_id, ip_address),
+
+    CHECK (ssh_port BETWEEN 1 AND 65535)
+);
+
+
+CREATE TABLE connections (
+    id SERIAL PRIMARY KEY,
+    network_id INT NOT NULL REFERENCES networks(id),
+    source_device_id INT NOT NULL REFERENCES devices(id),
+    source_interface TEXT NOT NULL,
+    target_device_id INT NOT NULL REFERENCES devices(id),
+    target_interface TEXT NOT NULL,
+
+    CHECK (source_device_id <> target_device_id),
+
+    UNIQUE (
+        network_id,
+        source_device_id,
+        source_interface,
+        target_device_id,
+        target_interface
+    )
+);
 
 
 CREATE TYPE configuration_type AS ENUM (
@@ -68,14 +83,20 @@ CREATE TYPE configuration_type AS ENUM (
     'DEVICE_USER'
 );
 
-create table configurations(
-    id serial primary key,
-    network_id int not null references networks(id),
-    created_by int not null references users(id),
-    name text not null ,
-    configuration_type text not null,
-    parameters JSONB not null,
-)
+
+CREATE TABLE configurations (
+    id SERIAL PRIMARY KEY,
+    network_id INT NOT NULL REFERENCES networks(id),
+    created_by INT NOT NULL REFERENCES users(id),
+    name TEXT NOT NULL,
+    configuration_type configuration_type NOT NULL,
+    parameters JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CHECK (jsonb_typeof(parameters) = 'object')
+);
+
 
 CREATE TYPE validation_status AS ENUM (
     'NOT_VALIDATED',
@@ -83,33 +104,42 @@ CREATE TYPE validation_status AS ENUM (
     'INVALID'
 );
 
-create table configuration_targets(
-    id serial primary key,
-    configuration_id int not null unique references configuration(id),
-    device_id int not null unique references devices(id),
+
+CREATE TABLE configuration_targets (
+    id SERIAL PRIMARY KEY,
+    configuration_id INT NOT NULL REFERENCES configurations(id),
+    device_id INT NOT NULL REFERENCES devices(id),
     parameters_override JSONB,
     validation_status validation_status NOT NULL DEFAULT 'NOT_VALIDATED',
     validation_errors JSONB,
-    validated_at TIMESTAMP,
-)
+    validated_at TIMESTAMPTZ,
+
+    UNIQUE (configuration_id, device_id),
+
+    CHECK (jsonb_typeof(parameters_override) = 'object')
+);
 
 
-CREATE TYPE status AS ENUM (
+CREATE TYPE deployment_status AS ENUM (
+    'PENDING',
+    'RUNNING',
     'SUCCESS',
     'FAILED',
-    'PENDING',
     'PARTIAL_SUCCESS'
 );
 
-create table deployments(
-    id serial primary key,
-    configuration_id int not null references configuration(id),
-    requested_by int not null references users(id),
-    status status not null,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    started_at TIMESTAMP,
-    finished_at TIMESTAMP, 
-)
+
+CREATE TABLE deployments (
+    id SERIAL PRIMARY KEY,
+    configuration_id INT NOT NULL REFERENCES configurations(id),
+    requested_by INT NOT NULL REFERENCES users(id),
+    configuration_snapshot JSONB NOT NULL,
+    status deployment_status NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    started_at TIMESTAMPTZ,
+    finished_at TIMESTAMPTZ
+);
+
 
 CREATE TYPE deployment_result_status AS ENUM (
     'PENDING',
@@ -118,23 +148,22 @@ CREATE TYPE deployment_result_status AS ENUM (
     'FAILED'
 );
 
+
 CREATE TABLE deployment_results (
     id SERIAL PRIMARY KEY,
-    deployment_id INTEGER NOT NULL,
-    device_id INTEGER NOT NULL,
+    deployment_id INT NOT NULL REFERENCES deployments(id),
+    device_id INT NOT NULL REFERENCES devices(id),
     device_snapshot JSONB NOT NULL,
     applied_parameters JSONB NOT NULL,
     status deployment_result_status NOT NULL DEFAULT 'PENDING',
     stdout TEXT,
     stderr TEXT,
-    started_at TIMESTAMP,
-    finished_at TIMESTAMP,
-
-    FOREIGN KEY (deployment_id) REFERENCES deployments(id),
-    FOREIGN KEY (device_id) REFERENCES devices(id),
+    started_at TIMESTAMPTZ,
+    finished_at TIMESTAMPTZ,
 
     UNIQUE (deployment_id, device_id)
 );
+
 
 CREATE TYPE backup_type AS ENUM (
     'MANUAL',
@@ -142,23 +171,22 @@ CREATE TYPE backup_type AS ENUM (
     'POST_DEPLOYMENT'
 );
 
+
 CREATE TABLE configuration_backups (
     id SERIAL PRIMARY KEY,
-    device_id INTEGER NOT NULL,
-    deployment_id INTEGER,
-    created_by INTEGER NOT NULL,
+    device_id INT NOT NULL REFERENCES devices(id),
+    deployment_id INT REFERENCES deployments(id),
+    created_by INT NOT NULL REFERENCES users(id),
     backup_type backup_type NOT NULL,
     content TEXT NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    FOREIGN KEY (device_id) REFERENCES devices(id),
-    FOREIGN KEY (deployment_id) REFERENCES deployments(id),
-    FOREIGN KEY (created_by) REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CHECK (
         (backup_type = 'MANUAL' AND deployment_id IS NULL)
         OR
-        (backup_type IN ('PRE_DEPLOYMENT', 'POST_DEPLOYMENT')
-         AND deployment_id IS NOT NULL)
+        (
+            backup_type IN ('PRE_DEPLOYMENT', 'POST_DEPLOYMENT')
+            AND deployment_id IS NOT NULL
+        )
     )
 );

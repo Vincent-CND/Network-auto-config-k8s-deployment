@@ -2,31 +2,40 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
+  "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/server.ts",
+    "dev": "nodemon --exec \"node --import tsx\" src/server.ts",
     "start": "node dist/server.js",
-    "build": "tsc"
+    "build": "tsc",
+    "contract:emit": "prisma contract emit"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/morgan": "^1.9.10",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "nodemon": "^3.1.14",
-    "prisma": "^8.0.0-rc.35",
+    "prisma": "8.0.0-rc.36",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "8.0.0-rc.25",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "morgan": "^1.12.1"
+    "morgan": "^1.12.1",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.8"
   }
 }
