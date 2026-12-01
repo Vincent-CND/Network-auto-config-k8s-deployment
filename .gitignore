@@ -2,5 +2,5 @@ Sample/
 backend/node_modules
 backend/dist
 backend/migrations
-backend/sql
 backend/.env
+backend/sql
