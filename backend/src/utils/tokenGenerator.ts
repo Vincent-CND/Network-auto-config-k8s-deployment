@@ -12,7 +12,7 @@ export const genToken = (userId: number) => {
         return {
             genAccessToken,
             genRefreshToken,
-            expire_at: new Date(decoded.iat! * 1000)
+            expire_at: new Date(decoded.exp! * 1000)
         }
 
     } catch (error) {

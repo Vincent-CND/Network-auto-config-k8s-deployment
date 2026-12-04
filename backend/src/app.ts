@@ -3,6 +3,9 @@ import morgan from "morgan"
 import cors from "cors"
 import login from "./routes/login"
 import register from "./routes/register"
+import info from "./routes/info"
+import refresh from "./routes/refresh"
+import logout from "./routes/logout"
 
 const app = express()
 
@@ -20,7 +23,9 @@ app.use((req,res,next) => {
 
 app.use("/",login)
 app.use("/",register)
-
+app.use("/",info)
+app.use("/",refresh)
+app.use("/",logout)
 //routes
 
 export default app

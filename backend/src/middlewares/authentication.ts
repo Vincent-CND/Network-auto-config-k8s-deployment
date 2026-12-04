@@ -1,9 +1,11 @@
 import { Request,Response,NextFunction } from "express";
-import  {Jwt}  from "jsonwebtoken";
-
+import {env} from "../config/env"
+import  jwt  from "jsonwebtoken";
+import { Console } from "console";
+import {credential} from "../interfaces/interface"
 
 export const validateCredential = (req: Request,res: Response,next: NextFunction): void => {
-    const {username,password,email} = req.body
+    const {username,password,email}: credential = req.body
     
     // //check if username and password 
     if(!username || !password || !email) res.json({message: "Missing field"})
@@ -29,4 +31,28 @@ export const validateCredential = (req: Request,res: Response,next: NextFunction
     req.body.email = email.trim().toLowerCase()
 
     next()
+}
+
+export const accessTokenValidate = (req: Request, res: Response, next: NextFunction): void => {
+    const header = req.headers.authorization
+        
+    const clientToken = header.split(' ')[1]
+ 
+    if (!clientToken) res.status(401)
+   
+    try {
+        const tokenVerify = jwt.verify(clientToken,env.ACCESS_TOKEN)
+
+        if(!tokenVerify) res.status(401)
+
+        if (tokenVerify) {
+            res.locals.userId = tokenVerify.userId
+        }
+
+        next()
+        
+    } catch (error) {
+        console.log(error)
+        res.sendStatus(401)
+    }
 }
