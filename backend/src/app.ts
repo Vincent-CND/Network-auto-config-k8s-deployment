@@ -6,6 +6,7 @@ import register from "./routes/register"
 import info from "./routes/info"
 import refresh from "./routes/refresh"
 import logout from "./routes/logout"
+import refreshAccessToken from "./routes/refreshAccess"
 
 const app = express()
 
@@ -20,12 +21,13 @@ app.use((req,res,next) => {
     next()
 })
 
-
 app.use("/",login)
 app.use("/",register)
 app.use("/",info)
 app.use("/",refresh)
 app.use("/",logout)
+app.use("/",refreshAccessToken)
+
 //routes
 
 export default app

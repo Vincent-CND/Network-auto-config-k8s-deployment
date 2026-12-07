@@ -1,8 +1,8 @@
 import { Request,Response,NextFunction } from "express";
 import {env} from "../config/env"
 import  jwt  from "jsonwebtoken";
-import { Console } from "console";
 import {credential} from "../interfaces/interface"
+import { error } from "console";
 
 export const validateCredential = (req: Request,res: Response,next: NextFunction): void => {
     const {username,password}: credential = req.body
@@ -48,4 +48,19 @@ export const accessTokenValidate = (req: Request, res: Response, next: NextFunct
         console.log(error)
         res.sendStatus(401)
     }
+}
+
+export const refreshTokenValidate = (req: Request,res: Response,next: NextFunction): void => {
+    const {token} = req.body
+    
+    if(!token || token === "" || typeof token !== "string") res.sendStatus(401)
+
+    const verifyCheckPoint = jwt.verify(token,env.REFRESH_TOKEN,(error,data) => {
+        if(error) res.sendStatus(403)
+        
+        console.log(data)
+        next()
+    })
+    
+
 }
