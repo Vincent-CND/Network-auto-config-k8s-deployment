@@ -1,8 +1,9 @@
 import {db} from "../prisma/db"
 import bcrypt from "bcrypt"
 import {genToken,hashToken} from "../utils/tokenGenerator"
+import { login_type } from "../interfaces/interface"
 
-export const loginService = async(username: string,password:string) => {
+export const loginService = async(username: login_type["username"],password:login_type["password"]) => {
     const credential = await db.orm.public.Users.whereUnique({username}).select("id","username","password").first()
     
 

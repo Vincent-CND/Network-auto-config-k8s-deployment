@@ -1,7 +1,8 @@
 import {db} from "../prisma/db"
 import bcrypt from "bcrypt"
+import {regis_type} from "../interfaces/interface"
 
-export const registerService = async (username:string, password:string,email:string) => {
+export const registerService = async (username:regis_type["username"], password:regis_type["password"],email:regis_type["email"]) => {
     // const addUserDb = await db.orm.public.Users.create({})
 
     //hashing password
@@ -10,7 +11,7 @@ export const registerService = async (username:string, password:string,email:str
 
     //add username and password to db
     try {
-        const addCredentialtoDatabase = await db.orm.public.Users.create({
+        const addCredentialtoDatabase: credential = await db.orm.public.Users.create({
             username: username,
             password: hashPassword,
             email: email

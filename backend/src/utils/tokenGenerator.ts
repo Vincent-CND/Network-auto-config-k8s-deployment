@@ -4,7 +4,7 @@ import {env} from "../config/env"
 
 export const genToken = (userId: number) => {
     try {
-        const genAccessToken =  jwt.sign({userId},env.ACCESS_TOKEN,{expiresIn: '15m'})
+        const genAccessToken =  jwt.sign({userId},env.ACCESS_TOKEN,{expiresIn: '1m'})
         const genRefreshToken = jwt.sign({userId},env.REFRESH_TOKEN,{expiresIn: '7d'})
 
         const decoded = jwt.decode(genRefreshToken) as JwtPayload

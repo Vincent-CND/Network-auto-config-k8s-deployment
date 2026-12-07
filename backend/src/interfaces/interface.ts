@@ -1,17 +1,10 @@
-export interface user {
-    username: string,
-    password: string,
-    email:string
-}
-
-export interface info {
-    username: string
-    email: string,
-    role: string
-}
-
-export interface credential {
+export interface regis_type {
     username: string
     password: string,
     email: string
+}
+
+export interface login_type {
+    username: string,
+    password: string
 }
