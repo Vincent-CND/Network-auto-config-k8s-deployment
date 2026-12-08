@@ -1,17 +1,23 @@
-import { Request,Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { refreshAccessService } from "../services/refreshAccess.service";
 
-export const refreshAccess = async(req: Request, res: Response): Promise<void> => {
-    const {token} = req.body
+export const refreshAccess = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
 
-    const newAccessToken = await refreshAccessService(token) 
+    try {
+        const { token } = req.body;
 
-    console.log(newAccessToken)
+        const newAccessToken = await refreshAccessService(token);
 
-    res.json({newAccessToken})
-    // if(!newAccessToken) res.json({message: "please log in again"})
-    
-    // res.json({newAccessToken})
-    // console.log(newAccessToken)
-    //
-}
+        if (!newAccessToken) {
+            res.status(401).json({
+                message: "Please log in again"
+            });
+            return;
+        }
+
+        res.status(200).json({ newAccessToken });
+
+    } catch (error) {
+        next(error);
+    }
+};

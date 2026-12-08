@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
 import {revokeToken} from "../services/logout.service"
-import {hashToken} from "../utils/tokenGenerator";
+import {hashToken} from "../utils/token";
 import {revokeToken} from "../services/logout.service";
 
 export const logout = async(req: Request, res: Response): Promise<void> => {

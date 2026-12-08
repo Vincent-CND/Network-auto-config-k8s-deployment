@@ -1,5 +1,5 @@
 import {db} from "../prisma/db"
-import { hashToken } from "../utils/tokenGenerator"
+import { hashToken } from "../utils/token"
 import jwt from "jsonwebtoken"
 import {env} from "../config/env"
 

@@ -1,5 +1,5 @@
 import { db } from "../prisma/db";
-import { hashToken } from "../utils/tokenGenerator";
+import { hashToken } from "../utils/token";
 
 export const revokeToken = async(token: string) => {
     //take the parameter and take that to query the db

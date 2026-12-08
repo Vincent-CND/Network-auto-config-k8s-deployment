@@ -1,6 +1,6 @@
 import {db} from "../prisma/db"
 import bcrypt from "bcrypt"
-import {genToken,hashToken} from "../utils/tokenGenerator"
+import {genToken,hashToken} from "../utils/token"
 import { login_type } from "../interfaces/interface"
 
 export const loginService = async(username: login_type["username"],password:login_type["password"]) => {
