@@ -17,3 +17,16 @@ export const getAllNetworkService = async (userId: number) => {
         .select("name", "description", "createdAt")
         .all()
 }
+
+
+export const getAllNetworkByIdService = async(userId: number,id: number) : void => {
+    return db.orm.public.Networks.whereUnique({userId,id}).first()
+}
+
+export const fixNetworkService = async(userId: number, id: number, updates: {name?: string, description?: string}) : void => {
+    return db.orm.public.Networks.where({userId,id}).update(updates)
+}
+
+export const deleteNetworkService = async(userId: number, id: number) : void => {
+    return db.orm.public.Networks.where({userId,id}).delete()
+}

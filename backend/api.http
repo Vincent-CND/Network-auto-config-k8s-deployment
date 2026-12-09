@@ -1,0 +1,97 @@
+
+POST http://localhost:3000/register
+Content-Type: application/json
+
+{
+    "username" : "sample",
+    "password" : "123",
+    "email" : "sample@gmail.com"
+}
+
+###
+# @name login
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+    "username" : "sample",
+    "password" : "123"
+}
+
+###
+GET http://localhost:3000/info
+Authorization: bearer 
+
+###
+POST http://localhost:3000/logout
+Content-Type: application/json
+
+{
+    "token" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjY4ODc1NiwiZXhwIjoxNzk3MjkzNTU2fQ.ShJOoT8qfgjgOyI9Gip6cVzt1NeeA5SC5QYHgeY27Sg"
+}
+
+###
+POST http://localhost:3000/refreshAccess 
+Content-Type: application/json
+
+{
+    "token" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjY4ODc1NiwiZXhwIjoxNzk3MjkzNTU2fQ.ShJOoT8qfgjgOyI9Gip6cVzt1NeeA5SC5QYHgeY27Sg"
+}
+
+###
+POST http://localhost:3000/networks
+Content-Type: application/json
+Authorization: bearer 
+
+{
+    "name" : "YKI",
+    "description" : "Design for language test"
+}
+
+###
+GET http://localhost:3000/networks
+Authorization: bearer 
+
+###
+GET http://localhost:3000/networks/3
+Authorization: bearer 
+
+### Chỉ gửi name
+PATCH http://localhost:3000/networks/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Content-Type: application/json
+
+{
+    "name": "Hello"
+}
+
+### Chỉ gửi description
+PATCH http://localhost:3000/networks/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Content-Type: application/json
+
+{
+    "description": "Mô tả mới"
+}
+
+### Gửi cả name và description
+PATCH http://localhost:3000/networks/2
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Content-Type: application/json
+
+{
+    "name": "Finland",
+    "description": "Suomi"
+}
+
+### Gửi object rỗng
+PATCH http://localhost:3000/networks/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Content-Type: application/json
+
+{}
+
+
+###
+DELETE http://localhost:3000/networks/1
+Authorization: bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzNDkwMywiZXhwIjoxNzk2ODM1MjAzfQ.x5GyhgoipU8iJ_wg6M4gyotS8crspfskTwTaSq85g-Y
