@@ -27,7 +27,7 @@ POST http://localhost:3000/logout
 Content-Type: application/json
 
 {
-    "token" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjY4ODc1NiwiZXhwIjoxNzk3MjkzNTU2fQ.ShJOoT8qfgjgOyI9Gip6cVzt1NeeA5SC5QYHgeY27Sg"
+    "token" : ""
 }
 
 ###
@@ -35,7 +35,7 @@ POST http://localhost:3000/refreshAccess
 Content-Type: application/json
 
 {
-    "token" : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjY4ODc1NiwiZXhwIjoxNzk3MjkzNTU2fQ.ShJOoT8qfgjgOyI9Gip6cVzt1NeeA5SC5QYHgeY27Sg"
+    "token" : ""
 }
 
 ###
@@ -58,7 +58,7 @@ Authorization: bearer
 
 ### Chỉ gửi name
 PATCH http://localhost:3000/networks/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Authorization: Bearer 
 Content-Type: application/json
 
 {
@@ -67,7 +67,7 @@ Content-Type: application/json
 
 ### Chỉ gửi description
 PATCH http://localhost:3000/networks/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Authorization: Bearer 
 Content-Type: application/json
 
 {
@@ -76,7 +76,7 @@ Content-Type: application/json
 
 ### Gửi cả name và description
 PATCH http://localhost:3000/networks/2
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Authorization: Bearer 
 Content-Type: application/json
 
 {
@@ -86,7 +86,7 @@ Content-Type: application/json
 
 ### Gửi object rỗng
 PATCH http://localhost:3000/networks/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzMzgxMiwiZXhwIjoxNzk2ODM0MTEyfQ.Ur7COV6vlw2TKTy4ABNBCmlcfQZ4hPEKGHGeD7rJStg
+Authorization: Bearer 
 Content-Type: application/json
 
 {}
@@ -94,4 +94,21 @@ Content-Type: application/json
 
 ###
 DELETE http://localhost:3000/networks/1
-Authorization: bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NjgzNDkwMywiZXhwIjoxNzk2ODM1MjAzfQ.x5GyhgoipU8iJ_wg6M4gyotS8crspfskTwTaSq85g-Y
+Authorization: bearer 
+
+
+###
+POST http://localhost:3000/networks/1/devices
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NzEyNzYzOSwiZXhwIjoxNzk3MTI3OTM5fQ.cUv69LDw9fP66_eqBlIUuC4lF_c3zdHDaToqEr1-VsM
+
+{
+    "hostname": "",
+    "ipAddress": "192.168.1.2",
+    "deviceType": "L3_SWITCH",
+    "sshUserName": "admin",
+    "sshPort": 22
+}
+
+
+###
