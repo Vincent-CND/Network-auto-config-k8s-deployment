@@ -100,9 +100,7 @@ Authorization: bearer
 ###
 POST http://localhost:3000/networks/1/devices
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc5NzEyNzYzOSwiZXhwIjoxNzk3MTI3OTM5fQ.cUv69LDw9fP66_eqBlIUuC4lF_c3zdHDaToqEr1-VsM
-
-{
+Authorization: Bearer 
     "hostname": "",
     "ipAddress": "192.168.1.2",
     "deviceType": "L3_SWITCH",
