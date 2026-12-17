@@ -40,7 +40,7 @@ CREATE TABLE devices (
     platform VARCHAR(100) NOT NULL DEFAULT 'cisco.ios.ios',
     ssh_port INT NOT NULL DEFAULT 22,
     ssh_username VARCHAR(100) NOT NULL,
-    credential_ref VARCHAR(255),
+    ssh_password_encrypted TEXT NOT NULL,
     last_checked_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

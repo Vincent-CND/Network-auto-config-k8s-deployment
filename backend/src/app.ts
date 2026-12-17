@@ -7,10 +7,14 @@ import info from "./routes/info"
 import logout from "./routes/logout"
 import refreshAccessToken from "./routes/refreshAccess"
 import network from "./routes/network"
+import device from "./routes/device"
+import helmet from "helmet"
+
 
 const app = express()
 
 //middleware
+app.use(helmet())
 app.use(cors())
 app.use(morgan("combined"))
 app.use(express.json())
@@ -27,6 +31,7 @@ app.use("/",info)
 app.use("/",logout)
 app.use("/",refreshAccessToken)
 app.use("/",network)
+app.use("/",device)
 
 //routes
 

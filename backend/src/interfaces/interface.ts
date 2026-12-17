@@ -14,3 +14,11 @@ export interface networkCreate {
     description: string,
     userId: number
 }
+
+export interface deviceAdd {
+    hostname: string,
+    ipAddress: string,
+    deviceType: string,
+    sshUserName: string,
+    sshPort: number
+}

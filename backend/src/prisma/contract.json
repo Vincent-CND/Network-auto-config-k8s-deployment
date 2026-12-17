@@ -919,16 +919,6 @@
                   }
                 }
               },
-              "credentialRef": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sql/varchar@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "length": 255
-                  }
-                }
-              },
               "deletedAt": {
                 "nullable": true,
                 "type": {
@@ -992,6 +982,13 @@
                   "typeParams": {
                     "length": 100
                   }
+                }
+              },
+              "sshPasswordEncrypted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
                 }
               },
               "sshPort": {
@@ -1130,9 +1127,6 @@
                 "createdAt": {
                   "column": "created_at"
                 },
-                "credentialRef": {
-                  "column": "credential_ref"
-                },
                 "deletedAt": {
                   "column": "deleted_at"
                 },
@@ -1156,6 +1150,9 @@
                 },
                 "platform": {
                   "column": "platform"
+                },
+                "sshPasswordEncrypted": {
+                  "column": "ssh_password_encrypted"
                 },
                 "sshPort": {
                   "column": "ssh_port"
@@ -2388,14 +2385,6 @@
                     "precision": 6
                   }
                 },
-                "credential_ref": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "pg/varchar",
-                  "nullable": true,
-                  "typeParams": {
-                    "length": 255
-                  }
-                },
                 "deleted_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -2452,6 +2441,11 @@
                   "typeParams": {
                     "length": 100
                   }
+                },
+                "ssh_password_encrypted": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "ssh_port": {
                   "codecId": "pg/int4@1",
@@ -2837,7 +2831,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "69d3c8f00da08ae6848a3b554059eed989e0df63a3c9b56f6c6dd5c53dba762e"
+    "storageHash": "eabfed92c87ef21ca162574913ee62a762670166fc1ff26c482a1ce8d9d6cce9"
   },
   "capabilities": {
     "postgres": {

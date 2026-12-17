@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'69d3c8f00da08ae6848a3b554059eed989e0df63a3c9b56f6c6dd5c53dba762e'>;
+  StorageHashBase<'eabfed92c87ef21ca162574913ee62a762670166fc1ff26c482a1ce8d9d6cce9'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -460,7 +460,6 @@ export namespace Models {
   };
   export type public_Devices = {
     createdAt: FieldOutputTypes['public']['Devices']['createdAt'];
-    credentialRef: FieldOutputTypes['public']['Devices']['credentialRef'];
     deletedAt: FieldOutputTypes['public']['Devices']['deletedAt'];
     deviceType: FieldOutputTypes['public']['Devices']['deviceType'];
     hostname: FieldOutputTypes['public']['Devices']['hostname'];
@@ -469,6 +468,7 @@ export namespace Models {
     lastCheckedAt: FieldOutputTypes['public']['Devices']['lastCheckedAt'];
     networkId: FieldOutputTypes['public']['Devices']['networkId'];
     platform: FieldOutputTypes['public']['Devices']['platform'];
+    sshPasswordEncrypted: FieldOutputTypes['public']['Devices']['sshPasswordEncrypted'];
     sshPort: FieldOutputTypes['public']['Devices']['sshPort'];
     sshUsername: FieldOutputTypes['public']['Devices']['sshUsername'];
     status: FieldOutputTypes['public']['Devices']['status'];
@@ -1169,13 +1169,6 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
-                readonly credential_ref: {
-                  readonly dataType: 'pg/varchar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: true;
-                  readonly typeParams: { readonly length: 255 };
-                  readonly many: false;
-                };
                 readonly deleted_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1233,6 +1226,12 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'sql/varchar@1', 'cisco.ios.ios'>;
                   };
                   readonly typeParams: { readonly length: 100 };
+                  readonly many: false;
+                };
+                readonly ssh_password_encrypted: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly ssh_port: {
@@ -2156,14 +2155,6 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly credentialRef: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 255 };
-                };
-              };
               readonly deletedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -2207,6 +2198,10 @@ type ContractBase = Omit<
                   readonly codecId: 'sql/varchar@1';
                   readonly typeParams: { readonly length: 100 };
                 };
+              };
+              readonly sshPasswordEncrypted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly sshPort: {
                 readonly nullable: false;
@@ -2311,7 +2306,6 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
-                readonly credentialRef: { readonly column: 'credential_ref' };
                 readonly deletedAt: { readonly column: 'deleted_at' };
                 readonly deviceType: { readonly column: 'device_type' };
                 readonly hostname: { readonly column: 'hostname' };
@@ -2320,6 +2314,7 @@ type ContractBase = Omit<
                 readonly lastCheckedAt: { readonly column: 'last_checked_at' };
                 readonly networkId: { readonly column: 'network_id' };
                 readonly platform: { readonly column: 'platform' };
+                readonly sshPasswordEncrypted: { readonly column: 'ssh_password_encrypted' };
                 readonly sshPort: { readonly column: 'ssh_port' };
                 readonly sshUsername: { readonly column: 'ssh_username' };
                 readonly status: { readonly column: 'status' };

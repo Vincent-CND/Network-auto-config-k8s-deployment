@@ -79,7 +79,7 @@ namespace public {
     platform               String(storage: varchar, length: 100)  @default("cisco.ios.ios")
     sshPort                Int                                    @default(22) @map("ssh_port")
     sshUsername            String(storage: varchar, length: 100)  @map("ssh_username")
-    credentialRef          String(storage: varchar, length: 255)? @map("credential_ref")
+    sshPasswordEncrypted   String                                 @map("ssh_password_encrypted")
     lastCheckedAt          DateTime(precision: 6)?                @map("last_checked_at")
     createdAt              DateTime(precision: 6)                 @default(now()) @map("created_at")
     updatedAt              DateTime(precision: 6)                 @default(now()) @map("updated_at")

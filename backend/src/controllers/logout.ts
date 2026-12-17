@@ -1,17 +1,17 @@
 import {Request, Response} from "express";
 import {revokeToken} from "../services/logout.service"
 import {hashToken} from "../utils/token";
-import {revokeToken} from "../services/logout.service";
 
 export const logout = async(req: Request, res: Response): Promise<void> => {
 
     //receive refresh token , hash and set the revoked
     // const clientReToken = req.body.token
 
-        const clientReToken = req.body?.token 
-        // console.log("refresh token ",clientReToken)
-    
-        if(!clientReToken && typeof clientReToken !== "string") res.sendStatus(400)
+        const clientReToken = req.body?.token
+        if (typeof clientReToken !== "string" || clientReToken.length === 0) {
+            res.sendStatus(400)
+            return
+        }
         
         
         const clientHashToken = hashToken(clientReToken)

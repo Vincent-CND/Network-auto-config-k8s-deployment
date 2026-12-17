@@ -29,18 +29,21 @@ export const validateCredential = (req: Request,res: Response,next: NextFunction
 export const accessTokenValidate = (req: Request, res: Response, next: NextFunction): void => {
     const header = req.headers.authorization
         
-    const clientToken = header.split(' ')[1]
+    const clientToken = header?.split(' ')[1]
  
-    if (!clientToken) res.status(401)
+    if (!clientToken || !env.ACCESS_TOKEN) {
+        res.sendStatus(401)
+        return
+    }
    
     try {
         const tokenVerify = jwt.verify(clientToken,env.ACCESS_TOKEN)
 
-        if(!tokenVerify) res.status(401)
-
-        if (tokenVerify) {
-            res.locals.userId = tokenVerify.userId
+        if (typeof tokenVerify === "string" || !Number.isInteger(tokenVerify.userId)) {
+            res.sendStatus(401)
+            return
         }
+        res.locals.userId = tokenVerify.userId
 
         next()
         
