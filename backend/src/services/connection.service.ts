@@ -1,6 +1,7 @@
 import { db } from "../prisma/db";
 import { and, or } from "@prisma/orm-postgres/orm-client"
 import type { Connection_Input } from "../validations/schema";
+import { get } from "http";
 
 export const postConnectionService = async(networkId: Connection_Input["networkId"],
     sourceDeviceId: Connection_Input["sourceDeviceId"],
@@ -68,7 +69,13 @@ export const postConnectionService = async(networkId: Connection_Input["networkI
     if(!addConnection) return "cannot add the connection to db"
 
     return addConnection
+}
 
+export const getConnectionSerivce = async(networkId: Connection_Input["networkId"]) => {
+    const getConnection = await db.orm.public.Connections
+    .select("networkId", "sourceDeviceId", "sourceInterface", "targetDeviceId", "targetInterface")
+    .where({ networkId: networkId })
+    .all()
 
-
+    return getConnection
 }
