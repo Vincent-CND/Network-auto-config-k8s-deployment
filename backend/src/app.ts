@@ -8,6 +8,7 @@ import logout from "./routes/logout"
 import refreshAccessToken from "./routes/refreshAccess"
 import network from "./routes/network"
 import device from "./routes/device"
+import connection from "./routes/connection"
 import helmet from "helmet"
 
 
@@ -32,6 +33,7 @@ app.use("/",logout)
 app.use("/",refreshAccessToken)
 app.use("/",network)
 app.use("/",device)
+app.use("/",connection)
 
 //routes
 

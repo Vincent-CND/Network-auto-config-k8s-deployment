@@ -1,3 +1,4 @@
+import { Connection } from "pg"
 import {z} from "zod"
 
 export const register_schema = z.object({
@@ -27,14 +28,23 @@ export const deviceAdd_schema = z.object({
     sshPort: z.number().positive(),
 })
 
-export type Register_Input = z.infer<typeof register_schema>;
-export type Login_Input = z.infer<typeof login_schema>;
-export type Network_Input = z.infer<typeof networkCreate_schema>;
-export type Device_Input = z.infer<typeof deviceAdd_schema>;
-
 export const deviceUpdate_schema = deviceAdd_schema.omit({ networkId: true }).extend({
     sshUserName: z.string().min(1).max(100),
     sshPort: z.number().int().min(1).max(65535),
 }).partial().strict()
 
+export const Connection_schema = z.object({    
+    userId: z.number().positive().optional(),
+    networkId: z.number().positive().optional(),
+    sourceDeviceId : z.number().int().positive(),
+    targetDeviceId : z.number().int().positive(),
+    sourceInterface: z.string().trim().regex( /^(FastEthernet|Fa|GigabitEthernet|Gi|TenGigabitEthernet|Te|Ethernet|Eth|Serial|Se)\d+(\/\d+){1,2}$/i,"Invalid interface format"),
+    targetInterface: z.string().trim().regex( /^(FastEthernet|Fa|GigabitEthernet|Gi|TenGigabitEthernet|Te|Ethernet|Eth|Serial|Se)\d+(\/\d+){1,2}$/i,"Invalid interface format")
+})
+
+export type Register_Input = z.infer<typeof register_schema>;
+export type Login_Input = z.infer<typeof login_schema>;
+export type Network_Input = z.infer<typeof networkCreate_schema>;
+export type Device_Input = z.infer<typeof deviceAdd_schema>;
 export type Device_Update = z.infer<typeof deviceUpdate_schema>;
+export type Connection_Input = z.infer<typeof Connection_schema>;
