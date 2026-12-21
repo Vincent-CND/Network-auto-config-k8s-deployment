@@ -1,6 +1,8 @@
 import app from "./app"
 import {env} from "./config/env"
 
-app.listen(env.PORT, () => {
-    console.log(`Server is listening to ${env.PORT}`)
-})
+if(env.APP_ENV === "development"){
+    app.listen(env.PORT, () => {
+        console.log(`Server is listening to ${env.PORT}`)
+    })
+}

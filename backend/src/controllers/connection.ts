@@ -1,6 +1,6 @@
 import { Response,Request } from "express";
-import { Connection_schema } from "../validations/schema";
-import {postConnectionService,getConnectionSerivce} from "../services/connection.service"
+import { Connection_schema, connectionUpdateSchema } from "../validations/schema";
+import {postConnectionService,getConnectionSerivce,deleteConnectionService} from "../services/connection.service"
 
 export const postConnection = async(req: Request,res: Response): Promise<void> => {
     const {netId} = req.params
@@ -32,4 +32,33 @@ export const getConnection = async(req: Request, res: Response) : Promise<void> 
     if(!getConnection) res.json({message: "Cannot find any connection"})
 
     res.json({getConnection})
+}
+
+// export const patchConnection = async(req: Request, res: Response): Promise<void> => {
+//     const {Id} = req.params
+//     const connectionId = Number(Id)
+//     const {sourceDeviceId,sourceInterface,targetDeviceId,targetInterface} = req.body 
+//     const data = connectionUpdateSchema.safeParse(req.body)
+
+//     if(data.success !== true) res.json({message: "Invalid Structure of Data"})
+    
+//     //call the service
+//     const patchConnectionCall = patchConnectionService(connectionId,sourceDeviceId,sourceInterface,targetDeviceId,targetInterface)
+
+    
+
+// }   
+
+export const deleteConnection = async(req: Request, res: Response) : Promise<void> => {
+    const {Id} = req.params
+    const connectionId = Number(Id)
+    //call the service to delete
+
+    const deleteConnectionCall = await deleteConnectionService(connectionId)
+
+    if(!deleteConnection) res.json({message: "Cannot delete this connection"})
+    
+    console.log(deleteConnectionCall)
+
+    res.json({deleteConnectionCall})
 }

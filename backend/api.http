@@ -1,3 +1,5 @@
+@accessToken = {{login.response.body.$.accessToken}}
+@refreshToken = {{login.response.body.$.refreshToken}}
 
 POST http://localhost:3000/register
 Content-Type: application/json
@@ -20,14 +22,14 @@ Content-Type: application/json
 
 ###
 GET http://localhost:3000/info
-Authorization: bearer 
+Authorization: Bearer {{accessToken}}
 
 ###
 POST http://localhost:3000/logout
 Content-Type: application/json
 
 {
-    "token" : ""
+    "token" : "{{refreshToken}}"
 }
 
 ###
@@ -35,13 +37,13 @@ POST http://localhost:3000/refreshAccess
 Content-Type: application/json
 
 {
-    "token" : ""
+    "token" : "{{refreshToken}}"
 }
 
 ###
 POST http://localhost:3000/networks
 Content-Type: application/json
-Authorization: bearer 
+Authorization: Bearer {{accessToken}}
 
 {
     "name" : "YKI",
@@ -50,15 +52,15 @@ Authorization: bearer
 
 ###
 GET http://localhost:3000/networks
-Authorization: bearer 
+Authorization: Bearer {{accessToken}}
 
 ###
 GET http://localhost:3000/networks/3
-Authorization: bearer 
+Authorization: Bearer {{accessToken}}
 
 ### Chỉ gửi name
 PATCH http://localhost:3000/networks/1
-Authorization: Bearer 
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -67,7 +69,7 @@ Content-Type: application/json
 
 ### Chỉ gửi description
 PATCH http://localhost:3000/networks/1
-Authorization: Bearer 
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -76,7 +78,7 @@ Content-Type: application/json
 
 ### Gửi cả name và description
 PATCH http://localhost:3000/networks/2
-Authorization: Bearer 
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -86,7 +88,7 @@ Content-Type: application/json
 
 ### Gửi object rỗng
 PATCH http://localhost:3000/networks/1
-Authorization: Bearer 
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {}
@@ -94,19 +96,46 @@ Content-Type: application/json
 
 ###
 DELETE http://localhost:3000/networks/1
-Authorization: bearer 
+Authorization: Bearer {{accessToken}}
 
 
 ###
-POST http://localhost:3000/networks/1/devices
+POST http://localhost:3000/networks/2/devices
 Content-Type: application/json
-Authorization: Bearer 
-    "hostname": "",
-    "ipAddress": "192.168.1.2",
-    "deviceType": "L3_SWITCH",
-    "sshUserName": "admin",
-    "sshPort": 22
+Authorization: Bearer {{accessToken}}
+
+{
+    "hostname": "L11SWITCH",
+    "ipAddress": "192.168.2.4",
+    "deviceType": "L11_SWITCH",
+    "sshUserName": "vincent",
+    "sshPassword" : "vincentL1",
+    "sshPort": 21
 }
 
+###
+GET http://localhost:3000/networks/2/devices
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 ###
+POST http://localhost:3000/networks/3/connections
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+    "sourceDeviceId": 16,
+    "sourceInterface": "Gi0/1",
+    "targetDeviceId": 17,
+    "targetInterface": "Gi0/2"
+}
+
+###
+GET http://localhost:3000/networks/3/connections
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+###
+DELETE http://localhost:3000/connections/3
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}

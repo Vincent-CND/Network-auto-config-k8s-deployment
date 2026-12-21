@@ -42,9 +42,27 @@ export const Connection_schema = z.object({
     targetInterface: z.string().trim().regex( /^(FastEthernet|Fa|GigabitEthernet|Gi|TenGigabitEthernet|Te|Ethernet|Eth|Serial|Se)\d+(\/\d+){1,2}$/i,"Invalid interface format")
 })
 
+
+export const connectionUpdateSchema = z.object({
+    connectionId: z.number().positive(),
+    sourceDeviceId: Connection_schema.shape.sourceDeviceId,
+    sourceInterface: Connection_schema.shape.sourceInterface,
+    targetDeviceId: Connection_schema.shape.targetDeviceId,
+    targetInterface: Connection_schema.shape.targetInterface
+})
+.partial()
+.strict()
+.refine(data => Object.keys(data).length > 0, {
+    message: "At least one field must be provided"
+});
+
 export type Register_Input = z.infer<typeof register_schema>;
 export type Login_Input = z.infer<typeof login_schema>;
 export type Network_Input = z.infer<typeof networkCreate_schema>;
 export type Device_Input = z.infer<typeof deviceAdd_schema>;
 export type Device_Update = z.infer<typeof deviceUpdate_schema>;
 export type Connection_Input = z.infer<typeof Connection_schema>;
+export type Connection_Update_Input = z.infer<typeof connectionUpdateSchema>
+
+
+
