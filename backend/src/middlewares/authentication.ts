@@ -1,28 +1,15 @@
 import { Request,Response,NextFunction } from "express";
 import {env} from "../config/env"
 import  jwt  from "jsonwebtoken";
-import {credential} from "../interfaces/interface"
-import { error } from "console";
+import { login_schema } from "../validations/schema"
 
 export const validateCredential = (req: Request,res: Response,next: NextFunction): void => {
-    const {username,password}: credential = req.body
-    
-    // //check if username and password 
-    if(!username || !password) res.json({message: "Missing field"})
-
-    if (!username.trim()) {
-     res.status(400).json({
-            message: "Fields cannot be empty"
-        });
+    const result = login_schema.safeParse(req.body)
+    if (!result.success || !result.data.username.trim()) {
+        res.status(400).json({message: "Enter a username and password."})
         return;
     }
-    
-    //invalid data type check
-    if(typeof username !== "string" || typeof password !== "string") res.json({message: "Invalid data type"})
-
-    //check structure of email
-
-    req.body.username = username.trim()
+    req.body.username = result.data.username.trim()
     next()
 }
 

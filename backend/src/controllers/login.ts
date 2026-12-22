@@ -6,13 +6,19 @@ export const login = async (req: Request, res:Response): Promise<void> => {
     
     const loginPromise = await loginService(username,password)
 
-    // console.log("return from service",loginPromise)
+    if (loginPromise === "Incorrect") {
+        res.status(401).json({message: "Incorrect username or password."})
+        return
+    }
 
-    if(loginPromise === "Incorrect") res.json({message: "Incorrect Password"})
+    if (!loginPromise) {
+        res.status(500).json({message: "Could not create a login session."})
+        return
+    }
     
     res.json({
-        accessToken : loginPromise?.genAccessToken,
-        refreshToken: loginPromise?.genRefreshToken
+        accessToken : loginPromise.genAccessToken,
+        refreshToken: loginPromise.genRefreshToken
     })
 }
 
