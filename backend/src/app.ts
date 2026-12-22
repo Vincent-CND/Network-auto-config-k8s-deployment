@@ -9,6 +9,8 @@ import refreshAccessToken from "./routes/refreshAccess"
 import network from "./routes/network"
 import device from "./routes/device"
 import connection from "./routes/connection"
+import configuration from "./routes/configuration"
+
 import helmet from "helmet"
 
 
@@ -34,7 +36,7 @@ app.use("/",refreshAccessToken)
 app.use("/",network)
 app.use("/",device)
 app.use("/",connection)
-
+app.use("/",configuration)
 //routes
 
 export default app

@@ -119,7 +119,7 @@ Content-Type: application/json
 Authorization: Bearer {{accessToken}}
 
 ###
-POST http://localhost:3000/networks/3/connections
+POST http://localhost:3000/networks/2/connections
 Content-Type: application/json
 Authorization: Bearer {{accessToken}}
 
@@ -139,3 +139,18 @@ Authorization: Bearer {{accessToken}}
 DELETE http://localhost:3000/connections/3
 Content-Type: application/json
 Authorization: Bearer {{accessToken}}
+
+###
+POST http://localhost:3000/networks/2/configurations
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+    "name": "Staff VLAN",
+    "configurationType": "VLAN",
+    "parameters": {
+        "vlanId": 10,
+        "vlanName": "STAFF"
+    },
+    "deviceIds": [16,17]
+}
