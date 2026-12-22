@@ -31,7 +31,7 @@ export const CreateDeviceServiceCall  = async(
 }
 
 export const GetDeviceServiceCall = (networkid: Device_Input["networkId"]) => {
-    const getDeviceDataDB = db.orm.public.Devices.where({networkId:networkid}).select("hostname", "ipAddress", "deviceType", "sshPort", "sshUsername").all()
+    const getDeviceDataDB = db.orm.public.Devices.where({networkId:networkid}).select("id", "hostname", "ipAddress", "deviceType", "sshPort", "sshUsername").all()
 
     if(!getDeviceDataDB) return "don't find any info about all device depending on network id"
 

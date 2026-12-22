@@ -14,7 +14,7 @@ export const createNetworkService = async(name: networkCreate["name"],descriptio
 export const getAllNetworkService = async (userId: number) => {
     return await db.orm.public.Networks
         .where({ userId })
-        .select("name", "description", "createdAt")
+        .select("id", "name", "description", "createdAt")
         .all()
 }
 

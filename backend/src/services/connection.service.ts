@@ -73,7 +73,7 @@ export const postConnectionService = async(networkId: Connection_Input["networkI
 
 export const getConnectionSerivce = async(networkId: Connection_Input["networkId"]) => {
     const getConnection = await db.orm.public.Connections
-    .select("networkId", "sourceDeviceId", "sourceInterface", "targetDeviceId", "targetInterface")
+    .select("id", "networkId", "sourceDeviceId", "sourceInterface", "targetDeviceId", "targetInterface")
     .where({ networkId: networkId })
     .all()
 
