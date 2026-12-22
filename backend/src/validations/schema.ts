@@ -172,6 +172,13 @@ export const configurationCreateSchema = z.discriminatedUnion(
     ]
 );
 
+export const configurationValidationSchema = z.object({
+    configurationIds: z.array(
+        z.number().int().positive()
+    ).min(1)
+}).strict();
+
+
 export type Register_Input = z.infer<typeof register_schema>;
 export type Login_Input = z.infer<typeof login_schema>;
 export type Network_Input = z.infer<typeof networkCreate_schema>;
@@ -180,6 +187,6 @@ export type Device_Update = z.infer<typeof deviceUpdate_schema>;
 export type Connection_Input = z.infer<typeof Connection_schema>;
 export type Connection_Update_Input = z.infer<typeof connectionUpdateSchema>
 export type Configuration_Create_Input = z.infer<typeof configurationCreateSchema>;
-
+export type Configuration_Validation_Input = z.infer<typeof configurationValidationSchema>;
 
 

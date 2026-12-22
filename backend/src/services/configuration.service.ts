@@ -1,6 +1,11 @@
 import { db } from "../prisma/db";
-import type {Configuration_Create_Input} from "../validations/schema";
+import {
+    configurationCreateSchema,
+    type Configuration_Create_Input,
+    type Configuration_Validation_Input
+} from "../validations/schema";
 import { deviceCapabilities } from "../config/deviceCapability";
+import { checkConfigurationConflict } from "../utils/configurationValidator";
 
 export const postConfigurationService = async (networkId: number,userId: number,data: Configuration_Create_Input) => {
 
@@ -153,4 +158,185 @@ export const deleteConfigurationService = async (configurationId: number,userId:
 
         return "SUCCESS";
     });
+};
+
+
+export const validateConfigurationService = async (networkId: number,userId: number,data: Configuration_Validation_Input) => {
+
+    const configurationIds = [...new Set(data.configurationIds)];
+
+
+    // Step 1: Check network ownership
+    const networkOwner = await db.orm.public.Networks
+        .select("id")
+        .where({
+            id: networkId,
+            userId
+        })
+        .first();
+
+    if (!networkOwner) return null;
+
+
+    // Step 2: Get configurations
+    const configurations = await db.orm.public.Configurations
+        .where({ networkId })
+        .where(c => c.id.in(configurationIds))
+        .all();
+
+    if (configurations.length !== configurationIds.length)
+        return null;
+
+
+    // Step 3: Get configuration targets
+    const targets = await db.orm.public.ConfigurationTargets
+        .where(t => t.configurationId.in(configurationIds))
+        .all();
+
+
+    // Step 4: Get target devices
+    const deviceIds = [...new Set(
+        targets.map(target => target.deviceId)
+    )];
+
+    const devices = deviceIds.length === 0
+        ? []
+        : await db.orm.public.Devices
+            .select("id", "hostname", "deviceType")
+            .where({ networkId })
+            .where(d => d.id.in(deviceIds))
+            .where(d => d.deletedAt.isNull())
+            .all();
+
+
+    // Step 5: Validate each target
+    const results = targets.map(target => {
+
+        const errors: string[] = [];
+
+        const configuration = configurations.find(
+            config => config.id === target.configurationId
+        );
+
+        const device = devices.find(
+            d => d.id === target.deviceId
+        );
+
+        if (!device) {
+            errors.push("Device not found or deleted");
+        }
+
+        if (target.parametersOverride != null) {
+            errors.push("Parameter overrides are not supported yet");
+        }
+
+        const parsed = configurationCreateSchema.safeParse({
+            name: configuration?.name,
+            configurationType: configuration?.configurationType,
+            parameters: configuration?.parameters,
+            deviceIds: [target.deviceId]
+        });
+
+        if (!parsed.success) {
+            errors.push("Invalid configuration parameters");
+
+            return {
+                target,
+                data: null,
+                errors
+            };
+        }
+
+        const supportedTypes: readonly string[] =
+            deviceCapabilities[parsed.data.configurationType];
+
+        if (device && !supportedTypes.includes(device.deviceType)) {
+            errors.push("Device does not support this configuration");
+        }
+
+        return {
+            target,
+            data: parsed.data,
+            errors
+        };
+    });
+
+
+    // Step 6: Check configuration conflicts
+    for (const current of results) {
+
+        if (!current.data) continue;
+
+        for (const other of results) {
+
+            if (!other.data) continue;
+
+            // Skip itself
+            if (current.target.id === other.target.id)
+                continue;
+
+            // Only compare configurations on the same device
+            if (current.target.deviceId !== other.target.deviceId)
+                continue;
+
+            current.errors.push(
+                ...checkConfigurationConflict(
+                    current.data,
+                    other.data
+                )
+            );
+        }
+    }
+
+
+    // Step 7: Check configurations without targets
+    const missingTargets = configurationIds.filter(
+        id => !targets.some(target => target.configurationId === id)
+    );
+
+
+    // Step 8: Update validation results
+    const validationResults = await db.transaction(async (tx) => {
+
+        const updatedTargets = [];
+
+        for (const result of results) {
+
+            const errors = [...new Set(result.errors)];
+
+            const updatedTarget =
+                await tx.orm.public.ConfigurationTargets
+                    .where({ id: result.target.id })
+                    .update({
+                        validationStatus: errors.length === 0
+                            ? "VALID"
+                            : "INVALID",
+
+                        validationErrors: errors.length === 0
+                            ? null
+                            : errors,
+
+                        validatedAt: new Date()
+                    });
+
+            if (!updatedTarget) {
+                throw new Error("Cannot update validation result");
+            }
+
+            updatedTargets.push(updatedTarget);
+        }
+
+        return updatedTargets;
+    });
+
+
+    // Step 9: Return overall result
+    return {
+        valid: missingTargets.length === 0 &&
+            results.every(result => result.errors.length === 0),
+
+        missingTargets,
+
+        results: validationResults
+    };
 };

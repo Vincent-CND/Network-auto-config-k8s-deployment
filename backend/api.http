@@ -140,7 +140,8 @@ DELETE http://localhost:3000/connections/3
 Content-Type: application/json
 Authorization: Bearer {{accessToken}}
 
-###
+### Create VLAN configuration
+# @name createConfiguration
 POST http://localhost:3000/networks/2/configurations
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
@@ -153,4 +154,22 @@ Content-Type: application/json
         "vlanName": "STAFF"
     },
     "deviceIds": [16,17]
+}
+
+### Validate the configuration returned by the previous request
+POST http://localhost:3000/networks/2/configurations/validate
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+    "configurationIds": [{{createConfiguration.response.body.$.postConfigCall.configuration.id}}]
+}
+
+###
+POST http://localhost:3000/networks/2/configurations/validate
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+    "configurationIds": [1]
 }

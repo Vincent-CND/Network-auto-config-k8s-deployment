@@ -1,6 +1,6 @@
 import { Response,Request,NextFunction } from "express";
-import {configurationCreateSchema} from "../validations/schema";
-import {postConfigurationService,getConfigurationService,deleteConfigurationService} from "../services/configuration.service"
+import {configurationCreateSchema,configurationValidationSchema} from "../validations/schema";
+import {postConfigurationService,getConfigurationService,deleteConfigurationService,validateConfigurationService} from "../services/configuration.service"
 
 export const postConfiguration = async(req: Request,res: Response): Promise<void> => {
     const networkId = Number(req.params.netId);
@@ -97,6 +97,49 @@ export const deleteConfiguration = async (req: Request,res: Response,next: NextF
         res.status(200).json({
             message: "Configuration deleted successfully"
         });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const validateConfiguration = async (req: Request,res: Response,next: NextFunction): Promise<void> => {
+
+    const networkId = Number(req.params.networkId);
+    const userId = res.locals.userId;
+
+    if (!Number.isSafeInteger(networkId) || networkId <= 0) {
+        res.status(400).json({
+            message: "Invalid network ID"
+        });
+        return;
+    }
+
+    const result = configurationValidationSchema.safeParse(req.body);
+
+    if (!result.success) {
+        res.status(400).json({
+            message: "Invalid input"
+        });
+        return;
+    }
+
+    try {
+        const validation = await validateConfigurationService(
+            networkId,
+            userId,
+            result.data
+        );
+
+        if (!validation) {
+            res.status(404).json({
+                message: "Network or configurations not found"
+            });
+            return;
+        }
+
+        res.status(200).json(validation);
 
     } catch (error) {
         next(error);
