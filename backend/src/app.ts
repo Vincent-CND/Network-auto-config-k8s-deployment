@@ -10,9 +10,8 @@ import network from "./routes/network"
 import device from "./routes/device"
 import connection from "./routes/connection"
 import configuration from "./routes/configuration"
-
+import deployment from "./routes/deployment"
 import helmet from "helmet"
-
 
 const app = express()
 
@@ -37,6 +36,7 @@ app.use("/",network)
 app.use("/",device)
 app.use("/",connection)
 app.use("/",configuration)
+app.use("/",deployment)
 //routes
 
 export default app

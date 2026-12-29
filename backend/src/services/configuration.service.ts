@@ -161,13 +161,22 @@ export const deleteConfigurationService = async (configurationId: number,userId:
 };
 
 
-export const validateConfigurationService = async (networkId: number,userId: number,data: Configuration_Validation_Input) => {
+export const validateConfigurationService = async (
+    networkId: number, userId: number, data: Configuration_Validation_Input
+) => db.transaction(async tx => {
+    const batch = await validateConfigurationBatch(tx.orm, networkId, userId, data);
+    return batch?.validation ?? null;
+});
 
+// Deployment uses the same rows that were validated, inside its own transaction.
+export const validateConfigurationBatch = async (
+    orm: typeof db.orm, networkId: number, userId: number, data: Configuration_Validation_Input
+) => {
     const configurationIds = [...new Set(data.configurationIds)];
 
 
     // Step 1: Check network ownership
-    const networkOwner = await db.orm.public.Networks
+    const networkOwner = await orm.public.Networks
         .select("id")
         .where({
             id: networkId,
@@ -179,7 +188,7 @@ export const validateConfigurationService = async (networkId: number,userId: num
 
 
     // Step 2: Get configurations
-    const configurations = await db.orm.public.Configurations
+    const configurations = await orm.public.Configurations
         .where({ networkId })
         .where(c => c.id.in(configurationIds))
         .all();
@@ -189,7 +198,7 @@ export const validateConfigurationService = async (networkId: number,userId: num
 
 
     // Step 3: Get configuration targets
-    const targets = await db.orm.public.ConfigurationTargets
+    const targets = await orm.public.ConfigurationTargets
         .where(t => t.configurationId.in(configurationIds))
         .all();
 
@@ -201,7 +210,7 @@ export const validateConfigurationService = async (networkId: number,userId: num
 
     const devices = deviceIds.length === 0
         ? []
-        : await db.orm.public.Devices
+        : await orm.public.Devices
             .select("id", "hostname", "deviceType")
             .where({ networkId })
             .where(d => d.id.in(deviceIds))
@@ -296,47 +305,41 @@ export const validateConfigurationService = async (networkId: number,userId: num
 
 
     // Step 8: Update validation results
-    const validationResults = await db.transaction(async (tx) => {
+    const updatedTargets = [];
 
-        const updatedTargets = [];
+    for (const result of results) {
 
-        for (const result of results) {
+        const errors = [...new Set(result.errors)];
 
-            const errors = [...new Set(result.errors)];
+        const updatedTarget =
+            await orm.public.ConfigurationTargets
+                .where({ id: result.target.id })
+                .update({
+                    validationStatus: errors.length === 0
+                        ? "VALID"
+                        : "INVALID",
 
-            const updatedTarget =
-                await tx.orm.public.ConfigurationTargets
-                    .where({ id: result.target.id })
-                    .update({
-                        validationStatus: errors.length === 0
-                            ? "VALID"
-                            : "INVALID",
+                    validationErrors: errors.length === 0
+                        ? null
+                        : errors,
 
-                        validationErrors: errors.length === 0
-                            ? null
-                            : errors,
+                    validatedAt: new Date()
+                });
 
-                        validatedAt: new Date()
-                    });
-
-            if (!updatedTarget) {
-                throw new Error("Cannot update validation result");
-            }
-
-            updatedTargets.push(updatedTarget);
+        if (!updatedTarget) {
+            throw new Error("Cannot update validation result");
         }
 
-        return updatedTargets;
-    });
+        updatedTargets.push(updatedTarget);
+    }
 
-
-    // Step 9: Return overall result
     return {
-        valid: missingTargets.length === 0 &&
-            results.every(result => result.errors.length === 0),
-
-        missingTargets,
-
-        results: validationResults
+        configurations,
+        targets,
+        validation: {
+            valid: missingTargets.length === 0 && results.every(result => result.errors.length === 0),
+            missingTargets,
+            results: updatedTargets
+        }
     };
 };

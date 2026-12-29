@@ -173,3 +173,42 @@ Content-Type: application/json
 {
     "configurationIds": [1]
 }
+
+### Deployment Lab - validate all targets (login as sample first)
+POST http://localhost:3000/networks/3/configurations/validate
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+    "configurationIds": [3, 4, 5, 6, 7, 8]
+}
+
+### Deployment Lab - VLAN, access, trunk, DHCP, OSPF, NTP
+POST http://localhost:3000/networks/3/deployments
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+    "configurationIds": [3, 4, 5, 6, 7, 8]
+}
+
+### 1. Lấy lịch sử của network 3, lần triển khai mới nhất ở đầu danh sách
+# @name listDeployments
+GET http://localhost:3000/networks/3/deployments
+Authorization: Bearer {{accessToken}}
+
+### 2. Xem trạng thái của deployment đầu tiên trong danh sách trên
+GET http://localhost:3000/deployments/{{listDeployments.response.body.$.deployments[0].id}}
+Authorization: Bearer {{accessToken}}
+
+### 3. Xem kết quả trên từng thiết bị của cùng deployment
+GET http://localhost:3000/deployments/{{listDeployments.response.body.$.deployments[0].id}}/results
+Authorization: Bearer {{accessToken}}
+
+### Lịch sử triển khai của network 3, mỗi trang có tối đa 10 dòng
+GET http://localhost:3000/networks/3/deployments?page=1&pageSize=10
+Authorization: Bearer {{accessToken}}
+
+### Chỉ xem các lần triển khai thất bại của cấu hình 3
+GET http://localhost:3000/networks/3/deployments?configurationId=3&status=FAILED&page=1
+Authorization: Bearer {{accessToken}}

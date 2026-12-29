@@ -178,6 +178,40 @@ export const configurationValidationSchema = z.object({
     ).min(1)
 }).strict();
 
+// ID trên URL là chuỗi. Giới hạn trên tương ứng với kiểu INTEGER trong PostgreSQL.
+export const deploymentRouteIdSchema = z.string()
+    .regex(/^[1-9]\d*$/)
+    .transform(Number)
+    .pipe(z.int32().positive());
+
+// Các bộ lọc đều tùy chọn để các request GET cũ vẫn hoạt động.
+export const deploymentHistorySchema = z.object({
+    configurationId: deploymentRouteIdSchema.optional(),
+    status: z.enum(["PENDING", "RUNNING", "SUCCESS", "PARTIAL_SUCCESS", "FAILED"]).optional(),
+    from: z.iso.datetime({ offset: true }).transform(value => new Date(value)).optional(),
+    page: deploymentRouteIdSchema.pipe(z.number().max(1_000_000)).optional(),
+    pageSize: deploymentRouteIdSchema.pipe(z.number().max(100)).optional()
+}).strict();
+
+export type DeploymentHistoryQuery = z.infer<typeof deploymentHistorySchema>;
+
+export const deploymentParamsSchema = z.object({
+    networkId: z.coerce.number().int().positive()
+}).strict();
+
+
+export const deploymentCreateSchema = z.object({
+    configurationIds: z.array(
+        z.number().int().positive()
+    )
+    .min(1, "At least one configuration is required")
+    .refine(
+        ids => new Set(ids).size === ids.length,
+        { message: "Duplicate configuration IDs are not allowed" }
+    )
+}).strict();
+
+
 
 export type Register_Input = z.infer<typeof register_schema>;
 export type Login_Input = z.infer<typeof login_schema>;
@@ -188,5 +222,5 @@ export type Connection_Input = z.infer<typeof Connection_schema>;
 export type Connection_Update_Input = z.infer<typeof connectionUpdateSchema>
 export type Configuration_Create_Input = z.infer<typeof configurationCreateSchema>;
 export type Configuration_Validation_Input = z.infer<typeof configurationValidationSchema>;
-
+export type Deployment_Create_Input = z.infer<typeof deploymentCreateSchema>
 

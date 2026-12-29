@@ -8,6 +8,7 @@
     "dev": "nodemon --exec \"node --import tsx\" src/server.ts",
     "start": "node dist/server.js",
     "build": "tsc",
+    "test:ansible": "node --import tsx test/ansible-local.cjs",
     "contract:emit": "prisma contract emit"
   },
   "keywords": [],
